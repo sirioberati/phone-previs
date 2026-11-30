@@ -75,7 +75,7 @@ Tein's published prices, from the Tein price board (Sep 2026). **Starter** is wh
 
 What a render costs: with a reference video, its seconds are billed as well as the output's. A 28 s Seedance 2.5 draft from a 28 s take was billed 56 s × $0.0719 = **$4.03** (the Viking feast above). Start with a 480p draft, then finalize only the take you keep to 1080p or 4K on Tein.
 
-### Use Tein from your own agent
+## Use Tein from your own agent
 The same models are available to any MCP client (Claude, ChatGPT, Codex, Cursor):
 
 ```json
