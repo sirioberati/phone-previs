@@ -1,6 +1,21 @@
+<p align="center">
+  <b>Phone Previs</b> · powered by <a href="https://tein.ai"><b>Tein</b></a>
+</p>
+
 # Phone Previs
 
-Use your phone as a virtual camera on a three.js set with mannequins and props. The laptop records the shot.
+Block a scene with mannequins in a three.js set, shoot it handheld with your phone as the camera, then send the take to **[Tein](https://tein.ai)** (**Seedance 2.5** or **MAGIC-2**) and get the real scene back with the same camera moves and blocking.
+
+**Left:** the previs blockout shot on the phone. **Right:** the same take rendered by Tein Seedance 2.5.
+
+![Blockout next to the Seedance 2.5 render: the opening](docs/blockout-to-render-1.gif)
+![Blockout next to the Seedance 2.5 render: the face-off](docs/blockout-to-render-2.gif)
+
+<p align="center"><img src="docs/render.gif" alt="Seedance 2.5 render of the dinner-table scene as a Viking feast" width="560"></p>
+
+The left side is a 28 s take shot on the phone in the built-in dinner-table demo; the right side is Tein Seedance 2.5 rendering that take as a Viking feast, with the dialogue written into the prompt.
+
+![The laptop page with the Render with Tein panel](docs/director.jpg)
 
 ## Run
 ```
@@ -9,12 +24,42 @@ npm start
 ```
 - Laptop: http://localhost:8080
 - Phone (same Wi‑Fi): scan the QR code on the laptop page. Accept the certificate warning once (Show Details → visit this website), then tap **Start camera**.
+- Optional: `TEIN_API_KEY=… npm start` to use your Tein key without typing it in the page.
+
+## Render with Tein (Seedance 2.5 · MAGIC-2)
+1. Record a take (**● Record** on the laptop or the red button on the phone).
+2. In **Render with Tein**, paste your Tein API key (tein.ai → Dashboard → API keys) and press **Save**. It stays in that browser's localStorage; or start the server with `TEIN_API_KEY`.
+3. Pick the take and the model:
+   - **Seedance 2.5**: the take goes in as a `blockout_fine` reference video, up to 30 s. **Draft 480p** is the cheapest and can be finalized to 1080p or 4K later on Tein; 720p and 1080p render the final straight away.
+   - **MAGIC-2**: the take goes in as a reference video, up to 15 s at 720p or 30 s at 1080p.
+4. Write the prompt, or press **Use scene script** for a template built from the loaded demo (cast by mannequin color, the script with timecodes). Say what the place is, who each mannequin is, what they say and how.
+5. **Send to Tein**. The panel shows what Tein is holding for the job, polls it, and plays the result when it is done (with Download).
+
+How it works: the page posts the take to the local server (`tein.js`), which uploads it to Tein and calls the model through the Tein MCP endpoint `https://mcp.tein.ai/mcp` with your key. WebM takes are converted to MP4 with `ffmpeg` if it is installed (Chrome and Safari record MP4 already). The `/api/tein/*` routes only answer requests from the computer the server runs on, so a phone on the Wi‑Fi can't spend your credits. Prices are on [tein.ai](https://tein.ai) (or ask the MCP's `get_pricing`).
+
+### Use Tein from your own agent
+The same models are available to any MCP client (Claude, ChatGPT, Codex, Cursor):
+
+```json
+{
+  "mcpServers": {
+    "tein": {
+      "type": "http",
+      "url": "https://mcp.tein.ai/mcp",
+      "headers": { "Authorization": "Bearer YOUR_TEIN_API_KEY" }
+    }
+  }
+}
+```
+
+Tools used here: `upload_asset` (file → signed link), `seedance-2-5` and `magi-2` (generate), `get_generation_status` (poll), `get_balance`. The REST API lives at `https://api.tein.ai`; see the docs on [tein.ai](https://tein.ai).
 
 ## Phone controls
-- **Aim:** turn and tilt the phone. **⟲ Center** points the camera back at the set.
-- **Move:** left stick. **Height:** middle stick. **Zoom:** yellow rocker (push up to zoom in), pinch, or the lens buttons.
-- **Stab:** off / light / med / heavy smoothing. **Speed:** slow / walk / run.
-- **REC:** records on the laptop.
+- **Aim:** turn and tilt the phone. **↔ Turn boost** (2×–5×, default 3×) pans the camera further than you turn, so you don't have to spin around. **🎯 Face the set** points the camera back at the set.
+- **Move:** WALK stick. **Height:** UP / DOWN stick. **Zoom:** yellow rocker (push up to zoom in), pinch, or the lens buttons.
+- **〰 Smoothing:** off / light / medium / strong. **🚶 Walk speed:** slow / normal / fast.
+- **🪑 Sit down** sits the camera in the nearest chair (or takes a waiting seat cue). **↺ Reset scene** restarts the scene from the top on the laptop.
+- **Orange buttons:** scene cues. **Red button:** records on the laptop. **?** explains everything on the phone.
 
 ## Laptop
 - **Top-view map:** drag to move things, shift-drag to rotate, double-click to drop a person, drag the camera triangle to reposition the phone.
@@ -62,3 +107,6 @@ Meters in ARKit world space, y up, transforms at each part's centre. `node scrip
 
 ### Messages (phone → laptop over `/ws`)
 `{t:'pose', p:[x,y,z], q:[x,y,z,w], f, src:'arkit', space:'set'|'scan'}` · `{t:'scan', scan:{…}}` · `{t:'people', space, people:[{id, p:[x,y,z]}]}`. With `space:'scan'`, the laptop places poses and people with the room's Move/Turn.
+
+## License
+MIT, see [LICENSE](LICENSE). Tein, Seedance and MAGIC-2 are used through your own Tein account and its terms.

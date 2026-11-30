@@ -173,6 +173,7 @@ function renderRecBtn() {
   hud.classList.toggle('recording', !!rec);
 }
 function renderTakes() {
+  dispatchEvent(new Event('previs:takes'));
   const box = $('#takes'); box.innerHTML = '';
   for (const t of [...takes].reverse()) {
     const name = `take-${String(t.n).padStart(2, '0')}.${t.ext}`;
@@ -733,4 +734,4 @@ layout(); sizeMap(); renderPanels(); renderStatus(); renderRecBtn();
 requestAnimationFrame(frame);
 
 // console handle for debugging / scripting: __previs.state, __previs.commit()
-window.__previs = { get state() { return state; }, commit, loadDemo, wideShot, goCam };
+window.__previs = { takes, DEMOS, get demoKey() { return state.demo; }, get state() { return state; }, commit, loadDemo, wideShot, goCam };

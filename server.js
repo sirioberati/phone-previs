@@ -9,6 +9,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { teinRoute } from './tein.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(__dirname, 'public');
@@ -41,14 +42,15 @@ if (!fs.existsSync(certPath) || !fs.existsSync(ipStamp) || fs.readFileSync(ipSta
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.png': 'image/png', '.gif': 'image/gif', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
 };
 const phoneUrls = ips.map((ip) => `https://${ip}:${HTTPS_PORT}/phone`);
 const appHosts = ips.map((ip) => `${ip}:${HTTP_PORT}`); // the native iOS app connects over plain ws:// on the LAN
 
-function handler(req, res) {
+async function handler(req, res) {
   const url = new URL(req.url, 'http://x');
   let p = decodeURIComponent(url.pathname);
+  if (await teinRoute(req, res, p)) return;   // /api/tein/*: send a take to Seedance 2.5 / MAGIC-2
   if (p === '/info') {
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ phoneUrls, appHosts }));

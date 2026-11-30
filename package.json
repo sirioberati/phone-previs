@@ -8,5 +8,7 @@
   },
   "dependencies": {
     "ws": "^8.18.0"
-  }
+  },
+  "license": "MIT",
+  "description": "Use your phone as a virtual camera for a three.js previs set, then render takes with Tein (Seedance 2.5, MAGIC-2)."
 }
