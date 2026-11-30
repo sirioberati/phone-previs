@@ -1,0 +1,8 @@
+node_modules/
+.cert/
+.DS_Store
+xcuserdata/
+*.xcuserstate
+ios/build/
+DerivedData/
+*.log

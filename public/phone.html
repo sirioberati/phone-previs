@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Previs Camera</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  * { box-sizing:border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:#000; color:#fff; overflow:hidden; touch-action:none; font:600 13px/1.2 -apple-system, system-ui, sans-serif; overscroll-behavior:none; }
+  #view { position:absolute; display:block; }
+  .ui { position:absolute; z-index:2; }
+  #top { top:max(10px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .cap { font-size:10px; letter-spacing:.08em; opacity:.75; text-shadow:0 1px 3px #000; text-transform:uppercase; }
+  #status { left:max(14px, env(safe-area-inset-left)); top:max(10px, env(safe-area-inset-top)); display:flex; flex-direction:column; gap:5px; align-items:flex-start; }
+  #conn { display:flex; align-items:center; gap:7px; }
+  #side { left:max(14px, env(safe-area-inset-left)); top:calc(max(10px, env(safe-area-inset-top)) + 64px); display:flex; flex-direction:column; gap:5px; align-items:flex-start; }
+  #side .pill { padding:6px 12px; font-size:13px; min-width:150px; text-align:left; }
+  @media (max-height: 440px) { #side { gap:3px; top:calc(max(8px, env(safe-area-inset-top)) + 52px); } #side .pill { padding:4px 10px; font-size:12px; } #status { top:max(6px, env(safe-area-inset-top)); } }
+  #help { right:max(14px, env(safe-area-inset-right)); top:max(10px, env(safe-area-inset-top)); width:40px; height:40px; padding:0; font-size:19px; }
+  #banner { left:50%; top:max(64px, env(safe-area-inset-top)); transform:translateX(-50%); background:#d33; color:#fff; padding:9px 16px; border-radius:10px; font-size:14px; display:none; box-shadow:0 2px 12px rgba(0,0,0,.5); }
+  #banner.show { display:block; }
+  #toast { left:50%; top:45%; transform:translateX(-50%); background:rgba(20,22,25,.85); padding:10px 16px; border-radius:10px; font-size:15px; opacity:0; transition:opacity .25s; pointer-events:none; }
+  #toast.on { opacity:1; }
+  #helpBox { position:fixed; inset:0; z-index:20; background:rgba(8,9,11,.94); display:none; overflow:auto; padding:max(20px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) 24px max(26px, env(safe-area-inset-left)); }
+  #helpBox.show { display:block; }
+  #helpBox h2 { margin:0 0 12px; font-size:20px; }
+  #helpBox dl { display:grid; grid-template-columns: 150px 1fr; gap:9px 16px; margin:0 0 16px; font-weight:500; font-size:14px; line-height:1.35; }
+  #helpBox dt { font-weight:700; color:#4fd1c5; }
+  #helpBox dd { margin:0; color:#d6d9dd; }
+  #helpBox button { font:700 16px -apple-system, system-ui; padding:12px 22px; border-radius:12px; border:0; background:#4fd1c5; color:#06201d; }
+  .pill { background:rgba(20,22,25,.72); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.12); color:#fff; border-radius:999px; padding:7px 11px; font:inherit; }
+  .pill.on { background:#4fd1c5; color:#06201d; border-color:#4fd1c5; }
+  #dot { width:11px; height:11px; border-radius:50%; background:#777; display:inline-block; }
+  #dot.live { background:#3ddc84; box-shadow:0 0 8px #3ddc84; }
+  .joy { position:absolute; width:118px; height:118px; border-radius:50%; background:rgba(255,255,255,.08); border:1.5px solid rgba(255,255,255,.25); touch-action:none; z-index:2; }
+  .joy.vert { width:64px; height:150px; border-radius:32px; }
+  .knob { position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; background:rgba(255,255,255,.75); pointer-events:none; }
+  .joy .lbl { position:absolute; left:-20px; right:-20px; bottom:-19px; text-align:center; font-size:11px; opacity:.85; letter-spacing:.05em; text-shadow:0 1px 3px #000; }
+  #joyL { left:max(22px, env(safe-area-inset-left)); bottom:max(26px, env(safe-area-inset-bottom)); }
+  #joyH { right:calc(max(22px, env(safe-area-inset-right)) + 92px); bottom:max(26px, env(safe-area-inset-bottom)); }
+  #joyZ { right:calc(max(22px, env(safe-area-inset-right)) + 4px); bottom:calc(max(46px, env(safe-area-inset-bottom)) + 96px); height:140px; }
+  #joyZ .knob { background:#ffd166; }
+  #rec { right:max(22px, env(safe-area-inset-right)); bottom:max(46px, env(safe-area-inset-bottom)); width:72px; height:72px; border-radius:50%; border:4px solid #fff; background:transparent; padding:0; }
+  #rec::after { content:''; position:absolute; inset:6px; border-radius:50%; background:#ff3b3b; transition:all .2s; }
+  #rec.on::after { inset:18px; border-radius:6px; }
+  #hud { font:600 12px -apple-system, system-ui; opacity:.85; text-shadow:0 1px 3px #000; }
+  #recT { right:calc(max(14px, env(safe-area-inset-right)) + 52px); top:calc(max(10px, env(safe-area-inset-top)) + 10px); font:700 13px ui-monospace, Menlo, monospace; color:#ff3b3b; text-shadow:0 1px 3px #000; display:none; }
+  #start { position:fixed; inset:0; z-index:10; background:#0d0e10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px; }
+  #start button { font:700 18px -apple-system, system-ui; padding:16px 28px; border-radius:14px; border:none; background:#4fd1c5; color:#06201d; }
+  #start p { color:#8b9097; font-weight:500; max-width:420px; margin:0; }
+  #lenses { display:flex; gap:4px; }
+  #lenses .pill { padding:7px 8px; }
+  @media (orientation: portrait) { #top { top:calc(max(10px, env(safe-area-inset-top)) + 50px); } }
+  #sub { left:50%; transform:translateX(-50%); bottom:calc(max(18px, env(safe-area-inset-bottom)) + 62px); max-width:52vw; text-align:center; background:rgba(0,0,0,.6); padding:6px 12px; border-radius:8px; font-size:14px; font-weight:600; text-shadow:none; }
+  #cues { left:50%; transform:translateX(-50%); bottom:max(18px, env(safe-area-inset-bottom)); display:flex; gap:8px; flex-wrap:wrap; justify-content:center; max-width:60vw; }
+  #cues button { background:#ffb02e; color:#1d1300; border:0; border-radius:24px; padding:14px 22px; font:700 17px -apple-system, system-ui, sans-serif; box-shadow:0 2px 10px rgba(0,0,0,.4); }
+</style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div class="ui" id="recT"></div>
+  <!-- top left: connection + what the camera is doing -->
+  <div class="ui" id="status">
+    <div class="pill" id="conn"><span id="dot"></span><span id="connTxt">Connecting…</span></div>
+    <div id="hud"></div>
+  </div>
+  <!-- top centre: lens -->
+  <div class="ui" id="top">
+    <div id="lenses"></div>
+    <div class="cap">Lens (mm) · wide ← → tight</div>
+  </div>
+  <!-- left: camera options in plain words -->
+  <div class="ui" id="side">
+    <button class="pill" id="center">🎯 Face the set</button>
+    <button class="pill" id="sit">🪑 Sit down</button>
+    <button class="pill" id="stab"></button>
+    <button class="pill" id="turn"></button>
+    <button class="pill" id="speed"></button>
+    <button class="pill" id="reset">↺ Reset scene</button>
+  </div>
+  <button class="ui pill" id="help" aria-label="Help">?</button>
+  <div class="ui" id="banner">Not connected to the laptop — reconnecting…</div>
+  <div class="ui" id="toast"></div>
+  <div class="joy" id="joyL"><div class="knob"></div><div class="lbl">WALK (drag)</div></div>
+  <div class="joy vert" id="joyZ"><div class="knob"></div><div class="lbl">ZOOM ↑in ↓out</div></div>
+  <div class="joy vert" id="joyH"><div class="knob"></div><div class="lbl">UP / DOWN</div></div>
+  <button class="ui" id="rec" aria-label="Record"></button>
+  <div class="ui" id="sub" style="display:none"></div>
+  <div class="ui" id="cues"></div>
+
+  <div id="helpBox">
+    <h2>How the phone camera works</h2>
+    <dl>
+      <dt>Aim</dt><dd>Hold the phone sideways like a camera and turn or tilt it. Or drag on the picture.</dd>
+      <dt>WALK stick</dt><dd>Bottom left. Drag it to move the camera forward, back and sideways through the set.</dd>
+      <dt>UP / DOWN stick</dt><dd>Raises or lowers the camera (crouch, stand, crane up).</dd>
+      <dt>ZOOM rocker</dt><dd>The yellow one. Push up to zoom in, down to zoom out. Pinching the picture also zooms.</dd>
+      <dt>Lens</dt><dd>Top middle. Jump straight to a lens: 18 is very wide, 35 is normal, 85 is a close-up lens.</dd>
+      <dt>🎯 Face the set</dt><dd>If the picture points the wrong way, hold the phone the way you want to look and tap this.</dd>
+      <dt>🪑 Sit down</dt><dd>The camera sits in the nearest chair at seated eye height (tap again to stand).</dd>
+      <dt>↺ Reset scene</dt><dd>Starts the scene again from the top: everyone back in place, blue back in her seat, the camera back on the opening wide shot.</dd>
+      <dt>↔ Turn boost</dt><dd>Turning the phone a little pans the camera a lot, so you don't have to spin around. 3× = turn the phone 30° and the camera turns 90°. Tap to go up to 5×. Off = 1:1.</dd>
+      <dt>Smoothing</dt><dd>How steady the shot is. Off = raw handheld, Strong = gimbal-smooth.</dd>
+      <dt>Walk speed</dt><dd>How fast the WALK stick moves you.</dd>
+      <dt>Orange buttons</dt><dd>Scene cues, e.g. "Take blue's seat" or "Push in". Tap one and it happens now.</dd>
+      <dt>Red button</dt><dd>Records a take on the laptop (tap again to stop).</dd>
+      <dt>Top left</dt><dd>Green = connected to the laptop. If a red banner shows, keep the page open and it reconnects by itself.</dd>
+    </dl>
+    <button id="helpClose">Got it</button>
+  </div>
+
+  <div id="start">
+    <h2 style="margin:0">Previs Camera</h2>
+    <p>Turn the phone sideways and hold it like a camera. Turn and tilt it to aim. The stick on the left walks, the yellow one zooms. Tap <b>?</b> any time for help.</p>
+    <button id="go">Start camera</button>
+    <p id="startMsg"></p>
+  </div>
+  <script type="module" src="phone.js"></script>
+</body>
+</html>

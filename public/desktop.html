@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone Previs — Director</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root { --bg:#0d0e10; --panel:#15171a; --line:#25282d; --text:#e7e9ec; --dim:#8b9097; --acc:#4fd1c5; --rec:#ff3b3b; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:13px/1.4 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
+  body { display:grid; grid-template-columns: 1fr 340px; overflow:hidden; }
+  #stageWrap { position:relative; background:#000; overflow:hidden; }
+  #view { position:absolute; display:block; cursor:grab; }
+  #view:active { cursor:grabbing; }
+  #hud { position:absolute; pointer-events:none; }
+  #hud .thirds { position:absolute; inset:0; display:none; }
+  #hud.thirdsOn .thirds { display:block; }
+  #hud .thirds i { position:absolute; background:rgba(255,255,255,.28); }
+  .hudTxt { position:absolute; font:600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); letter-spacing:.04em; }
+  #hudTL { left:14px; top:14px; } #hudTR { right:14px; top:14px; } #hudBL { left:14px; bottom:14px; }
+  #hudTR.rec { color:var(--rec); }
+  #hud.recording { outline:2px solid var(--rec); outline-offset:-2px; }
+  #hint { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); color:var(--dim); font-size:12px; background:rgba(0,0,0,.5); padding:6px 10px; border-radius:8px; pointer-events:none; }
+
+  aside { background:var(--panel); border-left:1px solid var(--line); overflow-y:auto; }
+  section { padding:12px 14px; border-bottom:1px solid var(--line); }
+  h3 { margin:0 0 8px; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); font-weight:600; display:flex; justify-content:space-between; align-items:center; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  button, .chip { background:#1f2226; color:var(--text); border:1px solid #2d3136; border-radius:7px; padding:5px 9px; font:inherit; cursor:pointer; }
+  button:hover { border-color:#454a51; }
+  button.on { background:var(--acc); color:#06201d; border-color:var(--acc); font-weight:600; }
+  button.big { padding:8px 12px; font-weight:600; }
+  button.rec { background:var(--rec); border-color:var(--rec); color:#fff; }
+  button.danger { color:#ff8a8a; }
+  label { color:var(--dim); font-size:12px; }
+  input[type=range] { width:100%; accent-color:var(--acc); }
+  .field { display:grid; grid-template-columns: 70px 1fr 42px; gap:8px; align-items:center; margin:6px 0; }
+  .field span { text-align:right; font-variant-numeric:tabular-nums; color:var(--dim); }
+  #map { width:100%; height:270px; display:block; border-radius:8px; background:#0b0c0e; touch-action:none; cursor:crosshair; }
+  .small { font-size:11px; color:var(--dim); margin-top:6px; }
+  #phoneBox { display:grid; grid-template-columns: 96px 1fr; gap:10px; align-items:center; }
+  #qr { width:96px; height:96px; background:#fff; border-radius:6px; image-rendering:pixelated; }
+  #phoneUrl { word-break:break-all; font:12px ui-monospace, Menlo, monospace; color:var(--acc); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#555; margin-right:6px; }
+  .dot.live { background:#3ddc84; box-shadow:0 0 8px #3ddc84; }
+  #takes { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .take { display:flex; justify-content:space-between; align-items:center; background:#1b1d21; border-radius:7px; padding:6px 8px; }
+  .take a { color:var(--acc); text-decoration:none; margin-left:8px; }
+  #sel:empty::before { content:'Click something on the map to edit it. Double-click empty space to drop a person.'; color:var(--dim); font-size:12px; }
+  #sub { position:absolute; left:50%; bottom:46px; transform:translateX(-50%); max-width:70%; text-align:center; background:rgba(0,0,0,.62); color:#fff; padding:6px 12px; border-radius:8px; font-size:14px; pointer-events:none; }
+  #sub .cam { font-size:12px; color:#9fe8df; margin-top:2px; }
+  #scriptBox { display:flex; flex-direction:column; gap:3px; max-height:200px; overflow:auto; font-size:12px; color:var(--dim); }
+  #scriptBox .line.now { color:var(--text); background:#1f2a2a; border-radius:5px; padding:2px 4px; }
+  #scriptBox b { font-family:ui-monospace, Menlo, monospace; color:var(--acc); font-weight:600; }
+  #toast { position:fixed; left:50%; top:14px; transform:translate(-50%,-30px); opacity:0; transition:.25s; background:var(--acc); color:#06201d; font-weight:600; padding:8px 14px; border-radius:9px; pointer-events:none; z-index:9; }
+  #toast.on { opacity:1; transform:translate(-50%,0); }
+  h3 button { text-transform:none; letter-spacing:0; font-size:12px; padding:3px 8px; }
+  input[type=color] { width:42px; height:26px; border:none; background:none; padding:0; }
+</style>
+</head>
+<body>
+  <div id="stageWrap">
+    <canvas id="view"></canvas>
+    <div id="hud">
+      <div class="thirds"><i style="left:33.33%;top:0;bottom:0;width:1px"></i><i style="left:66.66%;top:0;bottom:0;width:1px"></i><i style="top:33.33%;left:0;right:0;height:1px"></i><i style="top:66.66%;left:0;right:0;height:1px"></i></div>
+      <div class="hudTxt" id="hudTL"></div>
+      <div class="hudTxt" id="hudTR"></div>
+      <div class="hudTxt" id="hudBL"></div>
+    </div>
+    <div id="sub" style="display:none"></div>
+    <div id="hint">No phone yet — drag to look, WASD to move, Q/E down/up, scroll to zoom</div>
+  </div>
+
+  <aside>
+    <section>
+      <h3>Phone camera <span id="phoneStatus"><span class="dot"></span>waiting</span></h3>
+      <div id="phoneBox">
+        <img id="qr" alt="">
+        <div>
+          <div id="phoneUrl">…</div>
+          <div class="small">Same Wi‑Fi. Scan, accept the certificate warning once, tap Start. Hold the phone like a camera.</div>
+          <div class="small" id="appHost"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Set (top view) <span class="small" style="margin:0">drag · shift‑drag rotates · scroll zooms</span></h3>
+      <canvas id="map"></canvas>
+    </section>
+
+    <section>
+      <h3>Demo scenes</h3>
+      <div class="row" id="demoRow"></div>
+      <div class="small" id="demoNote"></div>
+      <div class="row" id="cueRow" style="margin-top:8px"></div>
+    </section>
+
+    <section style="display:none">
+      <h3>Script</h3>
+      <div id="scriptBox"></div>
+    </section>
+
+    <section>
+      <h3>Room scan</h3>
+      <div id="scanBox"></div>
+    </section>
+
+    <section>
+      <h3>Add <button id="pills" title="Draw people as simple pills (P)">Pills</button></h3>
+      <div class="row" id="addRow"></div>
+    </section>
+
+    <section>
+      <h3>Selected</h3>
+      <div id="sel"></div>
+    </section>
+
+    <section>
+      <h3>Environment</h3>
+      <div class="row" id="envRow"></div>
+      <div class="field"><label>Haze</label><input type="range" id="fog" min="0.3" max="4" step="0.05"><span id="fogV"></span></div>
+    </section>
+
+    <section>
+      <h3>Camera</h3>
+      <div class="row" id="lensRow"></div>
+      <div class="row" id="aspectRow" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="thirds">Thirds</button>
+        <button id="sitCam" title="POV: sit in the nearest chair (or drop to seated eye height)">Sit (POV)</button>
+        <button id="wide" title="Jump to a wide master shot of the whole scene">Wide</button>
+        <button id="resetCam">Reset camera</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Action</h3>
+      <div class="row">
+        <button class="big rec" id="recBtn">● Record</button>
+        <button class="big" id="restart">↺ Restart</button>
+        <button class="big" id="pause">❚❚ Pause</button>
+      </div>
+      <div class="small">Record restarts the action from 0 so every take is in sync. Space toggles recording. You can also record from the phone.</div>
+      <div id="takes"></div>
+    </section>
+
+    <section>
+      <h3>Scene</h3>
+      <div class="row">
+        <button id="export">Export</button>
+        <button id="import">Import</button>
+        <button id="clear" class="danger">Clear set</button>
+        <button id="defaults">Load demo</button>
+      </div>
+    </section>
+  </aside>
+
+  <div id="toast"></div>
+  <script type="module" src="desktop.js"></script>
+</body>
+</html>
