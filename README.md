@@ -17,6 +17,18 @@ The left side is a 28 s take shot on the phone in the built-in dinner-table demo
 
 ![The laptop page with the Render with Tein panel](docs/director.jpg)
 
+### The phone camera
+Hold the phone sideways like a camera. The picture is the shot the laptop records.
+
+![Phone camera layout](docs/phone.jpg)
+
+- **Top left:** connection, lens and height, then the options: **Face the set**, **Sit down**, **Smoothing**, **Turn boost**, **Walk speed**, **Reset scene**.
+- **Top middle:** lens buttons (18 wide → 85 tight). **?** (top right) explains every control.
+- **Bottom left:** the WALK stick. **Bottom right:** UP / DOWN, the yellow ZOOM rocker and the red record button.
+- **Bottom middle:** the script line for this moment and the orange cue buttons (here **▶ Take blue's seat**).
+
+![The phone's built-in help](docs/phone-help.jpg)
+
 ## Run
 ```
 npm install
