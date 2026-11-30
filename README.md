@@ -4,8 +4,8 @@
 
 <h1 align="center">Phone Previs</h1>
 <p align="center"><strong>Your phone is the camera. Block the scene in 3D, shoot it handheld, and render it for real with Seedance 2.5 or MAGIC-2 on Tein.</strong></p>
-<p align="center">A three.js set with mannequins on the laptop, your iPhone as a tracked virtual camera, and one button that sends the take to Tein as a blockout: same camera moves, same blocking, real people and place.</p>
-<p align="center"><a href="https://tein.ai"><strong>Join TEIN AI →</strong></a> · <a href="#run">Run it</a> · <a href="#render-with-tein-seedance-25--magic-2">Render with Tein</a> · <a href="#the-phone-camera">Phone layout</a> · <a href="#use-tein-from-your-own-agent">Tein MCP</a> · <a href="LICENSE">MIT license</a></p>
+<p align="center">A three.js set with mannequins on the laptop, your iPhone as a tracked virtual camera, and one button that sends the take to Tein as a blockout: same camera moves, same blocking, real people and place.<br><strong>Seedance 2.5 from $0.0719/s · official MAGIC-2 API from $0.00109/frame.</strong></p>
+<p align="center"><a href="https://tein.ai"><strong>Join TEIN AI →</strong></a> · <a href="#run">Run it</a> · <a href="#render-with-tein-seedance-25--magic-2">Render with Tein</a> · <a href="#the-phone-camera">Phone layout</a> · <a href="#prices-on-tein-seedance-25--official-magic-2-api">Prices</a> · <a href="#use-tein-from-your-own-agent">Tein MCP</a> · <a href="LICENSE">MIT license</a></p>
 
 <p align="center"><strong>Want more open-source AI filmmaking workflows?</strong><br>Join the TEIN AI waitlist for updates on new workflows, tools, and releases.<br><a href="https://tein.ai"><strong>Join the waitlist at tein.ai →</strong></a><br><a href="https://www.skool.com/publicai"><strong>Join our free community →</strong></a></p>
 
@@ -51,6 +51,29 @@ npm start
 5. **Send to Tein**. The panel shows what Tein is holding for the job, polls it, and plays the result when it is done (with Download).
 
 How it works: the page posts the take to the local server (`tein.js`), which uploads it to Tein and calls the model through the Tein MCP endpoint `https://mcp.tein.ai/mcp` with your key. WebM takes are converted to MP4 with `ffmpeg` if it is installed (Chrome and Safari record MP4 already). The `/api/tein/*` routes only answer requests from the computer the server runs on, so a phone on the Wi‑Fi can't spend your credits. Prices are on [tein.ai](https://tein.ai) (or ask the MCP's `get_pricing`).
+
+## Prices on Tein (Seedance 2.5 · official MAGIC-2 API)
+Tein's published prices, from the Tein price board (Sep 2026). **Starter** is what any account pays; **Scale** is the lowest tier. Check [tein.ai](https://tein.ai) or the MCP's `get_pricing` for today's numbers.
+
+**Seedance 2.5**, per second of video
+
+| Resolution | With your take as the reference video (this app) | Starter | Scale (lowest) | Text only, Starter → Scale |
+|---|---|---|---|---|
+| 480p draft | ✓ | **$0.0784** | **$0.0719** | $0.1304 → $0.1207 |
+| 720p | ✓ | $0.1829 | $0.1619 | $0.3045 → $0.2612 |
+| 1080p | ✓ | $0.4595 | $0.3905 | $0.7649 → $0.6501 |
+| 4K | ✓ | $0.7505 | $0.6819 | $1.2159 → $1.0335 |
+
+**MAGIC-2** (official API on Tein), per frame
+
+| Resolution | Starter | Scale (lowest) |
+|---|---|---|
+| 720p · with reference video | **$0.00121** | **$0.00109** |
+| 720p · text or image | $0.002 | $0.0018 |
+| 1080p · text or image | $0.00547 | $0.00481 |
+| 1080p · with reference video | $0.01094 | $0.00962 |
+
+What a render costs: with a reference video, its seconds are billed as well as the output's. A 28 s Seedance 2.5 draft from a 28 s take was billed 56 s × $0.0719 = **$4.03** (the Viking feast above). Start with a 480p draft, then finalize only the take you keep to 1080p or 4K on Tein.
 
 ### Use Tein from your own agent
 The same models are available to any MCP client (Claude, ChatGPT, Codex, Cursor):
