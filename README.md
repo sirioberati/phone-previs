@@ -5,9 +5,9 @@
 <h1 align="center">Phone Previs</h1>
 <p align="center"><strong>Your phone is the camera. Block the scene in 3D, shoot it handheld, and render it for real with Seedance 2.5 or MAGIC-2 on Tein.</strong></p>
 <p align="center">A three.js set with mannequins on the laptop, your iPhone as a tracked virtual camera, and one button that sends the take to Tein as a blockout: same camera moves, same blocking, real people and place.<br><strong>Seedance 2.5 from $0.0719/s · official MAGIC-2 API from $0.00109/frame.</strong></p>
-<p align="center"><a href="https://tein.ai"><strong>Join TEIN AI →</strong></a> · <a href="#run">Run it</a> · <a href="#render-with-tein-seedance-25--magic-2">Render with Tein</a> · <a href="#the-phone-camera">Phone layout</a> · <a href="#prices-on-tein-seedance-25--official-magic-2-api">Prices</a> · <a href="#use-tein-from-your-own-agent">Tein MCP</a> · <a href="LICENSE">MIT license</a></p>
+<p align="center"><a href="https://tein.ai"><strong>Get started on TEIN AI →</strong></a> · <a href="#run">Run it</a> · <a href="#render-with-tein-seedance-25--magic-2">Render with Tein</a> · <a href="#the-phone-camera">Phone layout</a> · <a href="#prices-on-tein-seedance-25--official-magic-2-api">Prices</a> · <a href="#use-tein-from-your-own-agent">Tein MCP</a> · <a href="LICENSE">MIT license</a></p>
 
-<p align="center"><strong>Want more open-source AI filmmaking workflows?</strong><br>Join the TEIN AI waitlist for updates on new workflows, tools, and releases.<br><a href="https://tein.ai"><strong>Join the waitlist at tein.ai →</strong></a><br><a href="https://www.skool.com/publicai"><strong>Join our free community →</strong></a></p>
+<p align="center"><strong>Tein is live.</strong> Seedance 2.5, MAGIC-2 and more through one API key, plus more open-source AI filmmaking workflows.<br><a href="https://tein.ai"><strong>Sign up at tein.ai and get your API key →</strong></a><br><a href="https://www.skool.com/publicai"><strong>Join our free community →</strong></a></p>
 
 **Left:** the previs blockout shot on the phone. **Right:** the same take rendered by Tein Seedance 2.5.
 
