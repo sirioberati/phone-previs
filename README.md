@@ -1,10 +1,13 @@
 <p align="center">
-  <b>Phone Previs</b> · powered by <a href="https://tein.ai"><b>Tein</b></a>
+  <a href="https://tein.ai"><img src="docs/branding/tein-ai-banner.svg" alt="TEIN AI: Open-source AI workflows" width="960"></a>
 </p>
 
-# Phone Previs
+<h1 align="center">Phone Previs</h1>
+<p align="center"><strong>Your phone is the camera. Block the scene in 3D, shoot it handheld, and render it for real with Seedance 2.5 or MAGIC-2 on Tein.</strong></p>
+<p align="center">A three.js set with mannequins on the laptop, your iPhone as a tracked virtual camera, and one button that sends the take to Tein as a blockout: same camera moves, same blocking, real people and place.</p>
+<p align="center"><a href="https://tein.ai"><strong>Join TEIN AI →</strong></a> · <a href="#run">Run it</a> · <a href="#render-with-tein-seedance-25--magic-2">Render with Tein</a> · <a href="#the-phone-camera">Phone layout</a> · <a href="#use-tein-from-your-own-agent">Tein MCP</a> · <a href="LICENSE">MIT license</a></p>
 
-Block a scene with mannequins in a three.js set, shoot it handheld with your phone as the camera, then send the take to **[Tein](https://tein.ai)** (**Seedance 2.5** or **MAGIC-2**) and get the real scene back with the same camera moves and blocking.
+<p align="center"><strong>Want more open-source AI filmmaking workflows?</strong><br>Join the TEIN AI waitlist for updates on new workflows, tools, and releases.<br><a href="https://tein.ai"><strong>Join the waitlist at tein.ai →</strong></a><br><a href="https://www.skool.com/publicai"><strong>Join our free community →</strong></a></p>
 
 **Left:** the previs blockout shot on the phone. **Right:** the same take rendered by Tein Seedance 2.5.
 
